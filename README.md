@@ -5,7 +5,7 @@ An AI-powered Saturday planner built with Next.js App Router, TypeScript, Tailwi
 ## Links
 
 - **GitHub Repository:** [github.com/ASK-03/bitscale-assessment-saturday-planner](https://github.com/ASK-03/bitscale-assessment-saturday-planner)
-- **Live URL:** Deployed on Vercel Hobby (link added after deployment)
+- **Live URL:** [https://bitscale-saturday-planner.vercel.app](https://bitscale-saturday-planner.vercel.app)
 
 ## What It Does
 
