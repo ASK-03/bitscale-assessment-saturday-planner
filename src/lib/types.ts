@@ -1,0 +1,177 @@
+import { z } from "zod";
+
+export const MoodIdSchema = z.enum([
+  "tired",
+  "dev_builder",
+  "otaku_anime",
+  "social_electric",
+  "solo_slow",
+]);
+
+export type MoodId = z.infer<typeof MoodIdSchema>;
+
+export const RawPlannerRequestSchema = z.object({
+  city: z.string().trim().optional(),
+  budget: z.union([z.number(), z.string()]).optional(),
+  available_time: z.union([z.number(), z.string()]).optional(),
+  mood: z.string().trim().optional(),
+  interests: z.array(z.string()).optional(),
+  constraints: z.array(z.string()).optional(),
+  freeText: z.string().trim().optional(),
+  simulateFailure: z.boolean().optional(),
+  clarificationAnswers: z
+    .object({
+      city: z.string().optional(),
+      budget: z.string().optional(),
+      available_time: z.string().optional(),
+      mood: z.string().optional(),
+    })
+    .optional(),
+});
+
+export type RawPlannerRequest = z.infer<typeof RawPlannerRequestSchema>;
+
+export interface NormalizedPreferences {
+  city: string;
+  budget: number;
+  currency: string;
+  availableHours: number;
+  availableTimeLabel: string;
+  mood: string;
+  moodArchetype: MoodId;
+  interests: string[];
+  constraints: string[];
+  freeText?: string;
+  simulateFailure: boolean;
+}
+
+export interface WeatherSummary {
+  date: string;
+  tempMaxC: number;
+  tempMinC: number;
+  rainProbability: number;
+  condition: string;
+  isRainy: boolean;
+  source: "open-meteo" | "fallback";
+}
+
+export type VenueCategory =
+  | "cafe"
+  | "restaurant"
+  | "walk"
+  | "music"
+  | "event"
+  | "bookstore"
+  | "gallery"
+  | "arcade";
+
+export type CrowdLevel = "low" | "medium" | "high";
+
+export type DataSource = "geoapify" | "overpass" | "tavily" | "serper" | "curated";
+
+export interface CandidateVenue {
+  id: string;
+  name: string;
+  neighborhood: string;
+  category: VenueCategory;
+  estimatedCost: number;
+  durationMinutes: number;
+  crowdLevel: CrowdLevel;
+  vegetarianFriendly: boolean;
+  indoor: boolean;
+  moodTags: MoodId[];
+  interestTags: string[];
+  description: string;
+  mapUrl: string;
+  eventUrl?: string;
+  source: DataSource;
+}
+
+export interface TransitLeg {
+  mode: string;
+  travelModeParam: "walking" | "transit" | "driving";
+  durationMins: number;
+  estimatedFare: number;
+  tip: string;
+  directionsUrl: string;
+}
+
+export interface ItineraryStop {
+  id: string;
+  startTime: string;
+  endTime: string;
+  title: string;
+  neighborhood: string;
+  category: VenueCategory;
+  estimatedCost: number;
+  durationMinutes: number;
+  crowdLevel: CrowdLevel;
+  indoor: boolean;
+  vegetarianFriendly: boolean;
+  whyItFits: string;
+  mapUrl: string;
+  eventUrl?: string;
+  source: DataSource;
+  travelFromPrevMins: number;
+  transitFromPrev?: TransitLeg;
+}
+
+export type TraceStatus = "running" | "done" | "warning" | "fallback";
+
+export interface TraceStep {
+  id: string;
+  stepNumber: number;
+  tool: string;
+  status: TraceStatus;
+  label: string;
+  sourceBadge: string;
+  durationMs: number;
+  summary: string;
+  details?: Record<string, unknown>;
+}
+
+export interface ClarifyingQuestion {
+  id: string;
+  field: "city" | "budget" | "available_time" | "mood";
+  question: string;
+  options: string[];
+}
+
+export interface ValidationSummary {
+  passed: boolean;
+  checks: string[];
+  adjustments: string[];
+}
+
+export interface FinalPlan {
+  title: string;
+  city: string;
+  currency: string;
+  saturdayDate: string;
+  saturdayLabel: string;
+  weather: WeatherSummary;
+  totalCost: number;
+  transitCost: number;
+  budget: number;
+  totalDurationMins: number;
+  totalTransitMins: number;
+  engine: string;
+  isFallback: boolean;
+  tradeOffNote: string;
+  stops: ItineraryStop[];
+  alternates: Record<string, ItineraryStop[]>;
+  validationSummary: ValidationSummary;
+}
+
+export type SSEEvent =
+  | { type: "meta"; saturdayDate: string; saturdayLabel: string; engine: string }
+  | { type: "trace"; step: TraceStep }
+  | {
+      type: "clarify";
+      message: string;
+      questions: ClarifyingQuestion[];
+      partial: Partial<NormalizedPreferences>;
+    }
+  | { type: "plan"; plan: FinalPlan }
+  | { type: "error"; message: string }
+  | { type: "done" };

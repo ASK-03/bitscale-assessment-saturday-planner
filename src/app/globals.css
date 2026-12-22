@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #faf7f2;
+  --surface: #ffffff;
+  --border-stone: #e5dfd5;
+  --ink: #18181b;
+  --ink-muted: #52525b;
+  --accent: #e85d3f;
+  --accent-hover: #d44c2f;
+  --sage: #2f6f5e;
+  --sage-soft: #eef5f2;
+  --sage-border: #c9dfd6;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-smooth: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+@theme inline {
+  --color-background: var(--bg-cream);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+:where(button, a, input, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bg-dot-grid {
+  background-color: #faf7f2;
+  background-image: radial-gradient(#d8d0c3 0.9px, transparent 0.9px);
+  background-size: 24px 24px;
+}
+
+.hero-depth-bg {
+  background-color: #faf7f2;
+  background-image:
+    radial-gradient(ellipse 68% 50% at 50% 16%, rgba(232, 93, 63, 0.085), transparent 68%),
+    radial-gradient(ellipse 55% 42% at 80% 78%, rgba(47, 111, 94, 0.06), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 18% 72%, rgba(216, 200, 174, 0.24), transparent 70%),
+    radial-gradient(#d8d0c3 0.9px, transparent 0.9px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+}
+
+.ticket-badge {
+  position: relative;
+  background: #f5efe6;
+  border: 1px solid #dfd5c5;
+  box-shadow: 0 2px 10px rgba(24, 24, 27, 0.04);
+}
+
+.ticket-badge::before,
+.ticket-badge::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #faf7f2;
+  border: 1px solid #dfd5c5;
+}
+
+.ticket-badge::before {
+  left: -6px;
+}
+
+.ticket-badge::after {
+  right: -6px;
+}
+
+.deck-card {
+  transition: transform 320ms var(--ease-smooth), translate 320ms var(--ease-smooth),
+    border-color 320ms var(--ease-smooth), box-shadow 320ms var(--ease-smooth),
+    background-color 320ms var(--ease-smooth);
+}
+
+.btn-tactile {
+  transition: transform 260ms var(--ease-smooth), background-color 260ms var(--ease-smooth),
+    box-shadow 260ms var(--ease-smooth), border-color 260ms var(--ease-smooth);
+}
+
+.btn-tactile:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .deck-card:hover {
+    z-index: 40;
+    translate: 0 -6px;
+    border-color: #e85d3f;
+    box-shadow: 6px 12px 24px rgba(24, 24, 27, 0.12);
+    background-color: #ffffff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-card,
+  .btn-tactile {
+    transition: opacity 150ms ease, border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .deck-card:hover,
+  .btn-tactile:active {
+    transform: none;
+    translate: 0 0;
+  }
+}

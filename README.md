@@ -1,0 +1,53 @@
+# Perfect Saturday Planner
+
+An AI-powered Saturday planner built with Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, and the Vercel AI SDK. It accepts structured JSON, guided chips, or free text, runs a 7-tool streaming pipeline with live APIs and safe fallbacks, and explains why every stop fits your budget, mood, and constraints.
+
+## Links
+
+- **GitHub Repository:** [github.com/ASK-03/bitscale-assessment-saturday-planner](https://github.com/ASK-03/bitscale-assessment-saturday-planner)
+- **Live URL:** Deployed on Vercel Hobby (link added after deployment)
+
+## What It Does
+
+- **3-Stage Editorial UI:** Fanned vibe-card hero with a live mini preview, Guided / Free Text / JSON intake with a custom budget selector, and a split-screen itinerary workspace.
+- **7 Modular Agent Tools:** `parseAndCheckInput`, `getCityContextAndWeather`, `searchRealPlaces`, `searchMoodEvents`, `estimateCostAndTravel`, `validatePlanConstraints`, and `buildFallbackPlan`, streamed over Server-Sent Events from `src/app/api/plan/route.ts`.
+- **User-Centric Progress + `Dev Trace` Toggle:** Default view displays plain-English steps and readable details; clicking **Dev Trace** switches to tool names, latencies, and raw JSON payloads.
+- **Live-First, Fallback-Safe APIs:** Runs immediately with zero keys via keyless **Open-Meteo** weather, **OSM Nominatim**, **OSM Overpass** (optional **Geoapify**), live **Tavily** mood event search (Dev Confs, Anime Confs, indie gigs), and fast **Gemini 4 Hydrogen** -> **Gemma 4 31B** -> optional **Groq** -> local deterministic failover.
+- **Practical Planning Details:** Clickable Google Maps venue pins, A-to-B Google Maps directions with estimated fares, **Swap Stop** with live recalculation, **Share Plan** clipboard export, inline clarifying questions for vague inputs, and a one-click **Simulate Failure** button.
+
+## Run Locally
+
+```bash
+git clone https://github.com/ASK-03/bitscale-assessment-saturday-planner.git
+cd bitscale-assessment-saturday-planner
+npm install
+cp .env.example .env.local   # optional: leave blank to run with keyless APIs + curated fallback
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Quick API Test (Required Assignment JSON)
+
+```bash
+curl -N -X POST http://localhost:3000/api/plan \
+  -H "Content-Type: application/json" \
+  -d '{
+    "city": "Bangalore",
+    "budget": 2000,
+    "available_time": "4 hours",
+    "mood": "tired but wants to do something fun",
+    "interests": ["food", "music", "walks"],
+    "constraints": ["vegetarian", "avoid crowded places"]
+  }'
+```
+
+## Deploy on Vercel
+
+1. Import `ASK-03/bitscale-assessment-saturday-planner` in [Vercel](https://vercel.com/new).
+2. Add optional free API keys from `.env.example` (`GEMINI_API_KEY`, `TAVILY_API_KEY`, `GROQ_API_KEY`, `GEOAPIFY_API_KEY`, `SERPER_API_KEY`) under **Project Settings -> Environment Variables**.
+3. Click **Deploy**. The streaming agent runs inside `src/app/api/plan/route.ts` on Vercel Fluid Compute (`maxDuration = 60`).
+
+## How I Used AI Tools During the Build
+
+I used AI coding agents to accelerate UI prototyping, Next.js scaffolding, and multi-city seed data generation so I could focus the 2-hour window on architecture and edge-case reliability. I owned the core engineering decisions: separating LLM reasoning from deterministic TypeScript budget and transit math, designing the live-first failover chain (`Gemini 4 Hydrogen` -> `Gemma 4 31B` -> local, plus keyless weather and places), and enforcing strict dietary, crowd, and weather constraints. Every tool step, failover path, and failure mode was verified with live API checks before shipping.
