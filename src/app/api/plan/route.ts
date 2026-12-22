@@ -1,18 +1,105 @@
 import { runSaturdayAgent } from "@/lib/agent/orchestrator";
-import type { SSEEvent } from "@/lib/types";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { RawPlannerRequestSchema, type SSEEvent } from "@/lib/types";
 
 export const maxDuration = 60;
 
+const MAX_BODY_BYTES = 8 * 1024; // 8 KB
+
 export async function POST(req: Request) {
-  let body: unknown;
+  const ip = getClientIp(req);
+  const rate = checkRateLimit(ip);
+
+  if (!rate.allowed) {
+    return new Response(
+      JSON.stringify({
+        error:
+          "Too many requests. Please wait a moment before generating another plan.",
+      }),
+      {
+        status: 429,
+        headers: {
+          "Content-Type": "application/json",
+          "Retry-After": String(rate.retryAfterSeconds),
+          "X-RateLimit-Limit": String(rate.limit),
+          "X-RateLimit-Remaining": "0",
+          "X-Content-Type-Options": "nosniff",
+        },
+      }
+    );
+  }
+
+  const contentLengthHeader = req.headers.get("content-length");
+  if (contentLengthHeader && Number(contentLengthHeader) > MAX_BODY_BYTES) {
+    return new Response(
+      JSON.stringify({ error: "Request payload too large (max 8 KB)." }),
+      {
+        status: 413,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Content-Type-Options": "nosniff",
+        },
+      }
+    );
+  }
+
+  let rawText: string;
   try {
-    body = await req.json();
+    rawText = await req.text();
+  } catch {
+    return new Response(
+      JSON.stringify({ error: "Unable to read request body." }),
+      {
+        status: 400,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Content-Type-Options": "nosniff",
+        },
+      }
+    );
+  }
+
+  if (Buffer.byteLength(rawText, "utf8") > MAX_BODY_BYTES) {
+    return new Response(
+      JSON.stringify({ error: "Request payload too large (max 8 KB)." }),
+      {
+        status: 413,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Content-Type-Options": "nosniff",
+        },
+      }
+    );
+  }
+
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(rawText);
   } catch {
     return new Response(
       JSON.stringify({ error: "Invalid JSON request body." }),
       {
         status: 400,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Content-Type-Options": "nosniff",
+        },
+      }
+    );
+  }
+
+  const validation = RawPlannerRequestSchema.safeParse(parsedJson);
+  if (!validation.success) {
+    return new Response(
+      JSON.stringify({
+        error: "Invalid request fields or input exceeds allowed length.",
+      }),
+      {
+        status: 400,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Content-Type-Options": "nosniff",
+        },
       }
     );
   }
@@ -32,7 +119,7 @@ export async function POST(req: Request) {
       };
 
       try {
-        await runSaturdayAgent(body, send);
+        await runSaturdayAgent(validation.data, send);
       } catch (err) {
         send({
           type: "error",
@@ -57,6 +144,9 @@ export async function POST(req: Request) {
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
+      "X-RateLimit-Limit": String(rate.limit),
+      "X-RateLimit-Remaining": String(rate.remaining),
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

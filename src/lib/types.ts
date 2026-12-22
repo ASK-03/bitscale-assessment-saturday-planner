@@ -11,20 +11,24 @@ export const MoodIdSchema = z.enum([
 export type MoodId = z.infer<typeof MoodIdSchema>;
 
 export const RawPlannerRequestSchema = z.object({
-  city: z.string().trim().optional(),
-  budget: z.union([z.number(), z.string()]).optional(),
-  available_time: z.union([z.number(), z.string()]).optional(),
-  mood: z.string().trim().optional(),
-  interests: z.array(z.string()).optional(),
-  constraints: z.array(z.string()).optional(),
-  freeText: z.string().trim().optional(),
+  city: z.string().trim().max(80).optional(),
+  budget: z
+    .union([z.number().min(0).max(10_000_000), z.string().max(30)])
+    .optional(),
+  available_time: z
+    .union([z.number().min(0.5).max(24), z.string().max(40)])
+    .optional(),
+  mood: z.string().trim().max(160).optional(),
+  interests: z.array(z.string().trim().max(40)).max(12).optional(),
+  constraints: z.array(z.string().trim().max(60)).max(12).optional(),
+  freeText: z.string().trim().max(600).optional(),
   simulateFailure: z.boolean().optional(),
   clarificationAnswers: z
     .object({
-      city: z.string().optional(),
-      budget: z.string().optional(),
-      available_time: z.string().optional(),
-      mood: z.string().optional(),
+      city: z.string().max(80).optional(),
+      budget: z.string().max(40).optional(),
+      available_time: z.string().max(40).optional(),
+      mood: z.string().max(100).optional(),
     })
     .optional(),
 });

@@ -42,6 +42,13 @@ curl -N -X POST http://localhost:3000/api/plan \
   }'
 ```
 
+## Security & Rate Limiting
+
+- **Per-IP Rate Limiting (`POST /api/plan`):** Sliding-window limits of **12 requests/min** (burst) and **40 requests/hour** (sustained) returning HTTP `429` with `Retry-After` and `X-RateLimit-*` headers.
+- **Payload & Input Bounds:** Rejects bodies over **8 KB** with HTTP `413` and enforces strict Zod max lengths/array caps on every field (`400` on invalid input).
+- **Server-Only Secrets & Timeouts:** API keys stay encrypted in Vercel environment variables, never enter client JS, and every upstream call uses strict `AbortSignal.timeout` bounds (`4.5s` to `7s`).
+- **HTTP Security Headers:** Configured globally in `next.config.ts` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`).
+
 ## Deploy on Vercel
 
 1. Import `ASK-03/bitscale-assessment-saturday-planner` in [Vercel](https://vercel.com/new).
@@ -50,4 +57,4 @@ curl -N -X POST http://localhost:3000/api/plan \
 
 ## How I Used AI Tools During the Build
 
-I used AI coding agents to fast-track the coding process (Next.js scaffolding, boilerplate wiring, and multi-city seed data) so I could focus the 2-hour window on design taste, product features, and the AI agent workflow pattern. I owned the core architectural decisions: separating LLM reasoning from deterministic TypeScript budget and transit math, designing the failover chain (`Gemini 4 Hydrogen` -> `Gemma 4 31B` -> local, plus keyless weather and places), and building practical touches like Google Maps A-to-B fares, user-centric progress traces, and clarifying questions. Every tool step, failover path, and failure case was verified with live API checks before shipping.
+I used AI coding agents to fast-track the coding process (Next.js scaffolding, boilerplate wiring, and multi-city seed data) so I could focus the 2-hour window on design taste, product features, security posture, and the AI agent workflow pattern. I owned the core architectural decisions: separating LLM reasoning from deterministic TypeScript budget and transit math, designing the failover chain (`Gemini 4 Hydrogen` -> `Gemma 4 31B` -> local, plus keyless weather and places), and adding practical touches like Google Maps A-to-B fares, user-centric progress traces, and clarifying questions. I deliberately thought through production abuse risks and used AI to implement per-IP rate limiting, payload caps, and HTTP security headers, then verified every path with live API checks before shipping.

@@ -72,7 +72,14 @@ export function SaturdayPlannerApp() {
       });
 
       if (!response.ok || !response.body) {
-        throw new Error(`Server returned HTTP ${response.status}`);
+        let serverMsg = `Server returned HTTP ${response.status}`;
+        try {
+          const errJson = (await response.json()) as { error?: string };
+          if (errJson?.error) serverMsg = errJson.error;
+        } catch {
+          // Ignore non-JSON error body
+        }
+        throw new Error(serverMsg);
       }
 
       const reader = response.body.getReader();
