@@ -21,7 +21,7 @@ export const RawPlannerRequestSchema = z.object({
   mood: z.string().trim().max(160).optional(),
   interests: z.array(z.string().trim().max(40)).max(12).optional(),
   constraints: z.array(z.string().trim().max(60)).max(12).optional(),
-  freeText: z.string().trim().max(600).optional(),
+  freeText: z.string().trim().max(1000).optional(),
   simulateFailure: z.boolean().optional(),
   clarificationAnswers: z
     .object({

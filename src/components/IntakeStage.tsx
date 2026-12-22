@@ -600,22 +600,36 @@ export function IntakeStage({
               </div>
 
               {/* Bottom Input + CTA */}
-              <div className="flex flex-col gap-3 border-t border-[#E5DFD5] pt-5 sm:flex-row">
-                <input
-                  type="text"
-                  value={extraDetails}
-                  onChange={(e) => setExtraDetails(e.target.value)}
-                  placeholder="Or add extra details in plain English..."
-                  className="flex-1 rounded-xl border border-[#DFD5C5] bg-[#FAF7F2]/60 px-4 py-3 text-sm text-[#18181B] placeholder:text-[#71717A] outline-none focus:border-[#E85D3F] focus:bg-white"
-                />
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="btn-tactile inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#E85D3F] px-6 py-3 text-sm font-semibold text-white shadow-xs hover:bg-[#D44C2F] disabled:opacity-60"
-                >
-                  Generate My Saturday
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+              <div className="border-t border-[#E5DFD5] pt-5">
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <input
+                    type="text"
+                    maxLength={1000}
+                    value={extraDetails}
+                    onChange={(e) => setExtraDetails(e.target.value)}
+                    placeholder="Or add extra details in plain English..."
+                    className="flex-1 rounded-xl border border-[#DFD5C5] bg-[#FAF7F2]/60 px-4 py-3 text-sm text-[#18181B] placeholder:text-[#71717A] outline-none focus:border-[#E85D3F] focus:bg-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="btn-tactile inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#E85D3F] px-6 py-3 text-sm font-semibold text-white shadow-xs hover:bg-[#D44C2F] disabled:opacity-60"
+                  >
+                    Generate My Saturday
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+                {extraDetails.length > 0 && (
+                  <p
+                    className={`mt-1.5 text-right font-mono text-[11px] ${
+                      extraDetails.length >= 900
+                        ? "text-[#E85D3F]"
+                        : "text-[#71717A]"
+                    }`}
+                  >
+                    {extraDetails.length} / 1000
+                  </p>
+                )}
               </div>
             </form>
           )}
@@ -623,13 +637,25 @@ export function IntakeStage({
           {/* TAB 2: FREE TEXT */}
           {tab === "freetext" && (
             <form onSubmit={handleFreeTextSubmit} className="space-y-4">
-              <textarea
-                rows={4}
-                value={freeText}
-                onChange={(e) => setFreeText(e.target.value)}
-                placeholder="Tell me what your ideal Saturday feels like..."
-                className="w-full rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/60 p-4 text-sm text-[#18181B] outline-none focus:border-[#E85D3F] focus:bg-white"
-              />
+              <div>
+                <textarea
+                  rows={4}
+                  maxLength={1000}
+                  value={freeText}
+                  onChange={(e) => setFreeText(e.target.value)}
+                  placeholder="Tell me what your ideal Saturday feels like..."
+                  className="w-full rounded-2xl border border-[#DFD5C5] bg-[#FAF7F2]/60 p-4 text-sm text-[#18181B] outline-none focus:border-[#E85D3F] focus:bg-white"
+                />
+                <p
+                  className={`mt-1 text-right font-mono text-[11px] ${
+                    freeText.length >= 900
+                      ? "text-[#E85D3F]"
+                      : "text-[#71717A]"
+                  }`}
+                >
+                  {freeText.length} / 1000
+                </p>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {SAMPLE_PROMPTS.map((p) => (
                   <button

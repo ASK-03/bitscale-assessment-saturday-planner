@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toaster } from "sonner";
 import {
   Instrument_Serif,
   Plus_Jakarta_Sans,
@@ -40,6 +41,7 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-dot-grid text-[#18181B] selection:bg-[#E85D3F]/20">
         {children}
+        <Toaster position="top-center" richColors closeButton />
       </body>
     </html>
   );

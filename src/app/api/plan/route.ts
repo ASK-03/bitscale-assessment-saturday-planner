@@ -4,7 +4,7 @@ import { RawPlannerRequestSchema, type SSEEvent } from "@/lib/types";
 
 export const maxDuration = 60;
 
-const MAX_BODY_BYTES = 8 * 1024; // 8 KB
+const MAX_BODY_BYTES = 12 * 1024; // 12 KB
 
 export async function POST(req: Request) {
   const ip = getClientIp(req);
@@ -13,8 +13,8 @@ export async function POST(req: Request) {
   if (!rate.allowed) {
     return new Response(
       JSON.stringify({
-        error:
-          "Too many requests. Please wait a moment before generating another plan.",
+        error: `Too many requests. Please wait ${rate.retryAfterSeconds}s before trying again.`,
+        retryAfterSeconds: rate.retryAfterSeconds,
       }),
       {
         status: 429,
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   const contentLengthHeader = req.headers.get("content-length");
   if (contentLengthHeader && Number(contentLengthHeader) > MAX_BODY_BYTES) {
     return new Response(
-      JSON.stringify({ error: "Request payload too large (max 8 KB)." }),
+      JSON.stringify({ error: "Request payload too large (max 12 KB)." }),
       {
         status: 413,
         headers: {
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
 
   if (Buffer.byteLength(rawText, "utf8") > MAX_BODY_BYTES) {
     return new Response(
-      JSON.stringify({ error: "Request payload too large (max 8 KB)." }),
+      JSON.stringify({ error: "Request payload too large (max 12 KB)." }),
       {
         status: 413,
         headers: {

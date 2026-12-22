@@ -2,6 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import { getNextSaturday, type NextSaturdayInfo } from "@/lib/date";
 import { buildTransitLeg } from "@/lib/tools/cost-travel";
 import type {
@@ -57,6 +58,9 @@ export function SaturdayPlannerApp() {
   const lastPayloadRef = useRef<RawPlannerRequest | null>(null);
 
   const runAgent = async (payload: RawPlannerRequest) => {
+    const previousStage = stage;
+    const previousPlan = plan;
+    const previousSteps = steps;
     lastPayloadRef.current = payload;
     setSteps([]);
     setPlan(null);
@@ -79,6 +83,23 @@ export function SaturdayPlannerApp() {
         } catch {
           // Ignore non-JSON error body
         }
+
+        if (response.status === 429) {
+          toast.error("Rate limit reached", { description: serverMsg });
+          setPlan(previousPlan);
+          setSteps(previousSteps);
+          setStage(previousStage);
+          return;
+        }
+
+        if (response.status === 413 || response.status === 400) {
+          toast.error("Request rejected", { description: serverMsg });
+          setPlan(previousPlan);
+          setSteps(previousSteps);
+          setStage(previousStage);
+          return;
+        }
+
         throw new Error(serverMsg);
       }
 

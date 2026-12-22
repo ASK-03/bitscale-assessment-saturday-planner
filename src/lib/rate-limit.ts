@@ -6,10 +6,10 @@ export interface RateLimitResult {
 }
 
 const BURST_WINDOW_MS = 60_000; // 1 minute
-const BURST_LIMIT = 12;
+const BURST_LIMIT = 5;
 
 const SUSTAINED_WINDOW_MS = 3_600_000; // 1 hour
-const SUSTAINED_LIMIT = 40;
+const SUSTAINED_LIMIT = 25;
 
 const MAX_TRACKED_IPS = 5_000;
 

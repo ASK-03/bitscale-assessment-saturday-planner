@@ -44,8 +44,8 @@ curl -N -X POST http://localhost:3000/api/plan \
 
 ## Security & Rate Limiting
 
-- **Per-IP Rate Limiting (`POST /api/plan`):** Sliding-window limits of **12 requests/min** (burst) and **40 requests/hour** (sustained) returning HTTP `429` with `Retry-After` and `X-RateLimit-*` headers.
-- **Payload & Input Bounds:** Rejects bodies over **8 KB** with HTTP `413` and enforces strict Zod max lengths/array caps on every field (`400` on invalid input).
+- **Per-IP Rate Limiting (`POST /api/plan`):** Sliding-window limits of **5 requests/min** (burst) and **25 requests/hour** (sustained) returning HTTP `429` with `Retry-After` and `X-RateLimit-*` headers, surfaced in the UI via Sonner toast notifications.
+- **Payload & Input Bounds:** Rejects bodies over **12 KB** with HTTP `413` and enforces a **1,000-character** limit on free-text inputs plus strict Zod length/array caps (`400` on invalid input).
 - **Server-Only Secrets & Timeouts:** API keys stay encrypted in Vercel environment variables, never enter client JS, and every upstream call uses strict `AbortSignal.timeout` bounds (`4.5s` to `7s`).
 - **HTTP Security Headers:** Configured globally in `next.config.ts` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`).
 
